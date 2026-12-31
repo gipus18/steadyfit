@@ -13,8 +13,8 @@ class DaySummary {
   int get target => targetDasar + bonusLangkah + olahraga;
   int get sisa => target - dimakan;
 
-  DaySummary copyWith({int? dimakan, double? protein, double? karbo, double? lemak, bool? modeSibuk, int? olahraga, int? targetDasar}) => DaySummary(
-        targetDasar: targetDasar ?? this.targetDasar, langkah: langkah,
+  DaySummary copyWith({int? dimakan, double? protein, double? karbo, double? lemak, bool? modeSibuk, int? olahraga, int? targetDasar, int? langkah}) => DaySummary(
+        targetDasar: targetDasar ?? this.targetDasar, langkah: langkah ?? this.langkah,
         dimakan: dimakan ?? this.dimakan, protein: protein ?? this.protein, karbo: karbo ?? this.karbo,
         lemak: lemak ?? this.lemak, modeSibuk: modeSibuk ?? this.modeSibuk, olahraga: olahraga ?? this.olahraga,
       );

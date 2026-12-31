@@ -1,3 +1,4 @@
+import '../../../core/widgets/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/food_item.dart';
@@ -12,6 +13,9 @@ import '../../home/application/home_controller.dart';
 import '../../profile/application/profil_controller.dart';
 import '../application/log_controller.dart';
 import '../data/dummy_log.dart';
+import 'form_manual.dart';
+import 'olahraga_form.dart';
+import 'riwayat_hari_ini.dart';
 
 const _gap = SizedBox(height: AppSizes.buttonGap);
 
@@ -30,8 +34,6 @@ class _LogScreenState extends ConsumerState<LogScreen> {
   var _olahraga = false;
   var _memindai = false;
   var _query = '';
-  var _jenis = 0;
-  var _menit = 30;
 
   Future<void> _foto() async {
     setState(() => _memindai = true);
@@ -139,6 +141,8 @@ class _LogScreenState extends ConsumerState<LogScreen> {
         onChanged: (v) => setState(() => _query = v),
       ),
       _gap,
+      AppButton.secondary(label: 'Tulis manual (isi kalori)', icon: Icons.edit, onPressed: () => _manual(catat)),
+      _gap,
       Text(q.isEmpty ? 'Favorit' : 'Hasil pencarian', style: Theme.of(context).textTheme.titleMedium),
       _gap,
       if (daftar.isEmpty && q.isEmpty) const Text('Belum ada favorit. Tandai dari hasil foto.'),
@@ -174,34 +178,10 @@ class _LogScreenState extends ConsumerState<LogScreen> {
     ];
   }
 
-  List<Widget> _catatOlahraga() {
-    final (nama, met, dariLangkah) = olahragaList[_jenis];
-    final kkal = (met * 60 * _menit / 60).round(); // berat contoh 60 kg
-    return [
-      Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-        for (final (i, o) in olahragaList.indexed)
-          ChoiceChip(label: Text(o.$1), selected: _jenis == i, onSelected: (_) => setState(() => _jenis = i)),
-      ]),
-      _gap,
-      SegmentedButton<int>(
-        segments: [for (final m in [15, 30, 45, 60]) ButtonSegment(value: m, label: Text('$m mnt'))],
-        selected: {_menit},
-        showSelectedIcon: false,
-        onSelectionChanged: (s) => setState(() => _menit = s.first),
-      ),
-      _gap,
-      Text(dariLangkah
-          ? 'Sekitar $kkal kkal. Sudah dihitung dari langkah, jadi target tidak ditambah.'
-          : 'Sekitar $kkal kkal, ditambahkan ke target hari ini.'),
-      _gap,
-      AppButton(
-        label: 'Catat olahraga',
-        onPressed: () {
-          if (!dariLangkah) ref.read(homeProvider.notifier).olahraga(kkal);
-          _info(context, '$nama $_menit menit dicatat');
-        },
-      ),
-    ];
+  Future<void> _manual(void Function(FoodItem) catat) async {
+    final h = await formManual(context, nama: _query.trim());
+    if (h == null || !mounted) return;
+    catat(ref.read(buatanProvider.notifier).tambah(h.$1, h.$2.toDouble(), perkiraan: false));
   }
 
   @override
@@ -211,12 +191,14 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       appBar: AppBar(title: const Text('Log')),
       body: ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
         SegmentedButton<bool>(
-          segments: const [ButtonSegment(value: false, label: Text('Makanan')), ButtonSegment(value: true, label: Text('Olahraga'))],
+          segments: const [ButtonSegment(value: false, icon: KIcon(svg_nasi, size: 22), label: Text('Makanan')), ButtonSegment(value: true, icon: KIcon(svg_dumbel, size: 22), label: Text('Olahraga'))],
           selected: {_olahraga},
           onSelectionChanged: (s) => setState(() => _olahraga = s.first),
         ),
         _gap,
-        ...(_olahraga ? _catatOlahraga() : scan != null ? _hasil(scan) : _cari()),
+        ...(_olahraga ? [const OlahragaForm()] : scan != null ? _hasil(scan) : _cari()),
+        _gap,
+        RiwayatHariIni(olahraga: _olahraga),
       ]),
     );
   }

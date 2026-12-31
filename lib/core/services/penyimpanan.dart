@@ -1,3 +1,4 @@
+import '../../features/progress/application/arsip.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +6,7 @@ import '../../features/fasting/application/fasting_controller.dart';
 import '../../features/home/application/home_controller.dart';
 import '../../features/home/data/day_summary.dart';
 import '../../features/log/application/log_controller.dart';
+import '../../features/log/application/riwayat_controller.dart';
 import '../../features/meal_plan/application/meal_controller.dart';
 import '../../features/meal_plan/data/menu.dart';
 import '../../features/profile/application/profil_controller.dart';
@@ -50,10 +52,14 @@ Future<void> sambungPenyimpanan(ProviderContainer c) async {
   c.read(kebiasaanProvider.notifier).pulihkan((air: 0, sayur: 0, tidur: 0));
 
   sambung<DaySummary>(homeProvider, 'home',
-      (s) => [s.dimakan, s.protein, s.karbo, s.lemak, s.olahraga, s.modeSibuk],
-      (j) => c.read(homeProvider.notifier).pulihkan(DaySummary(langkah: 0, dimakan: j[0] as int, protein: _d(j[1]),
+      (s) => [s.dimakan, s.protein, s.karbo, s.lemak, s.olahraga, s.modeSibuk, s.langkah],
+      (j) => c.read(homeProvider.notifier).pulihkan(DaySummary(langkah: (j as List).length > 6 ? j[6] as int : 0, dimakan: j[0] as int, protein: _d(j[1]),
           karbo: _d(j[2]), lemak: _d(j[3]), olahraga: j[4] as int, modeSibuk: j[5] as bool,
           targetDasar: c.read(profilProvider).kalori)),
+      harian: true);
+
+  sambung<List<Entri>>(riwayatProvider, 'riwayat', (l) => [for (final e in l) e.keJson()],
+      (j) => c.read(riwayatProvider.notifier).pulihkan([for (final x in j as List) Entri.dariJson(x as List)]),
       harian: true);
 
   sambung<Kebiasaan>(kebiasaanProvider, 'kebiasaan', (k) => [k.air, k.sayur, k.tidur],
@@ -108,4 +114,17 @@ Future<void> sambungPenyimpanan(ProviderContainer c) async {
                   e.key as String: Menu(e.value[0] as int, e.value[1] as String, _d(e.value[2]), _d(e.value[3]), _d(e.value[4]), _d(e.value[5])),
             },
           )));
+
+  // Arsip harian untuk laporan; tidak direset saat ganti hari.
+  sambung<Map<String, Map<String, dynamic>>>(arsipProvider, 'arsip', (a) => a,
+      (j) => c.read(arsipProvider.notifier).pulihkan(
+          {for (final e in (j as Map).entries) e.key as String: Map<String, dynamic>.from(e.value as Map)}));
+  final arsip = c.read(arsipProvider.notifier);
+  c.listen<List<Entri>>(riwayatProvider, (_, l) {
+    arsip.isi(hariIni, 'makan', [for (final e in l) if (!e.olahraga) [e.nama, e.kkal]]);
+    arsip.isi(hariIni, 'olahraga', [for (final e in l) if (e.olahraga) [e.nama, e.menit, e.kkal]]);
+  }, fireImmediately: true);
+  c.listen<Kebiasaan>(kebiasaanProvider, (_, k) {
+    if (k.air > 0 || k.sayur > 0 || k.tidur > 0) arsip.isi(hariIni, 'harian', [k.air, k.sayur, k.tidur]);
+  }, fireImmediately: true);
 }

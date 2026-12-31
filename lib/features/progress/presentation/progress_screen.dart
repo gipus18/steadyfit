@@ -1,3 +1,4 @@
+import 'data_laporan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -19,7 +20,7 @@ class ProgressScreen extends ConsumerStatefulWidget {
 
 class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   var _pilih = 'Lingkar perut';
-  var _mingguan = true;
+  var _tab = 0;
 
   Future<void> _isi() async {
     final hasil = await showModalBottomSheet<Map<String, double>>(
@@ -52,16 +53,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ),
         ),
         const SizedBox(height: AppSizes.buttonGap),
-        SegmentedButton<bool>(
+        SegmentedButton<int>(
+          showSelectedIcon: false,
           segments: const [
-            ButtonSegment(value: true, label: Text('Minggu ini')),
-            ButtonSegment(value: false, label: Text('Ukuran tubuh')),
+            ButtonSegment(value: 0, label: Text('Minggu ini')),
+            ButtonSegment(value: 1, label: Text('Ukuran')),
+            ButtonSegment(value: 2, label: Text('Data')),
           ],
-          selected: {_mingguan},
-          onSelectionChanged: (v) => setState(() => _mingguan = v.first),
+          selected: {_tab},
+          onSelectionChanged: (v) => setState(() => _tab = v.first),
         ),
         const SizedBox(height: AppSizes.buttonGap),
-        if (_mingguan) const RingkasanMingguan() else ...[
+        if (_tab == 0) const RingkasanMingguan() else if (_tab == 2) const DataLaporan() else ...[
         Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
           for (final (nama, _) in ukuranList)
             ChoiceChip(label: Text(nama), selected: _pilih == nama, onSelected: (_) => setState(() => _pilih = nama)),
@@ -93,7 +96,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ListTile(title: Text('${tanggal.day}/${tanggal.month}/${tanggal.year}'), trailing: Text('${_angka(nilai)} $satuan')),
         ],
       ]),
-      bottomNavigationBar: _mingguan ? null : Padding(
+      bottomNavigationBar: _tab != 1 ? null : Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: AppButton(label: 'Catat ukuran', icon: Icons.straighten, onPressed: _isi),
       ),

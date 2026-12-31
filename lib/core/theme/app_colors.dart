@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 abstract final class AppColors {
   static const navy = Color(0xFF132117);
-  static const blue = Color(0xFF2E7D32);
+  static const blue = Color(0xFF3F7D3A);
   static const green = Color(0xFF558B2F);
-  static const warmBg = Color(0xFFF4F8F0);
+  static const warmBg = Color(0xFFF6F7EE);
   static const white = Color(0xFFFFFFFF);
 
   // Versi terang agar kontras cukup di atas navy (dark mode).

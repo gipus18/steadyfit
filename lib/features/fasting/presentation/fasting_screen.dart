@@ -1,3 +1,5 @@
+import '../../profile/application/profil_controller.dart';
+import '../../../core/widgets/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -49,7 +51,17 @@ class FastingScreen extends ConsumerWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text('Belum puasa. Target berikutnya ${p.jam} jam.', textAlign: TextAlign.center),
+              child: Column(children: [
+                KIcon(p.jam >= 23 ? svg_jam_lembut : p.jam >= 20 ? svg_jam_fokus : p.jam >= 18 ? svg_jam_tenang : svg_jam_senang, size: 150),
+                Text('Waktunya rehat sejenak', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                    p.jam >= 23
+                        ? 'Sekali makan sehari. Paling berat, tanya dokter dulu ya.'
+                        : p.jam >= 20
+                            ? '${p.jam} jam puasa. Cukup berat, dengarkan tubuhmu.'
+                            : '${p.jam} jam puasa, ${24 - p.jam} jam makan. Pelan-pelan saja.',
+                    textAlign: TextAlign.center),
+              ]),
             ),
           )
         else ...[
@@ -71,6 +83,23 @@ class FastingScreen extends ConsumerWidget {
           ),
         if (custom) Text('${p.jam} jam puasa', textAlign: TextAlign.center),
         if (p.jam >= 20) ...[gap, const Text('Metode ini cukup berat. Tidak disarankan untuk pemula atau setiap hari.')],
+        if (mulai == null) ...[
+          gap,
+          const Text('ⓘ Tidak untuk usia di bawah 18, hamil/menyusui, diabetes, atau riwayat gangguan makan. Pusing? Berhenti saja.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+          gap,
+          Card(
+            child: ListTile(
+              leading: const KIcon(svg_air, size: 36),
+              title: const Text('Jangan lupa minum'),
+              subtitle: Text('${ref.watch(kebiasaanProvider).air} gelas. Air, teh, atau kopi tawar.'),
+              trailing: IconButton.filledTonal(
+                  tooltip: 'Tambah segelas air',
+                  icon: const Icon(Icons.add),
+                  onPressed: () => ref.read(kebiasaanProvider.notifier).air(1)),
+            ),
+          ),
+        ],
         if (mulai != null) ...[
           gap,
           const Text('Bagaimana rasanya? (opsional)'),

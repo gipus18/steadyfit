@@ -30,8 +30,8 @@ class BuatanController extends Notifier<List<FoodItem>> {
   }
 
   /// Kalori per porsi saja, makro dibiarkan kosong (ditandai "perkiraan").
-  FoodItem tambah(String nama, double kkal) {
-    final f = FoodItem(id: 1000 + state.length, nama: '$nama (perkiraan)', kategori: 'Buatan', tipe: 'olahan',
+  FoodItem tambah(String nama, double kkal, {bool perkiraan = true}) {
+    final f = FoodItem(id: 1000 + state.length, nama: perkiraan ? '$nama (perkiraan)' : nama, kategori: 'Buatan', tipe: 'olahan',
         energiKkal: kkal, proteinG: 0, lemakG: 0, karbohidratG: 0, porsiNama: 'porsi', porsiGram: 100);
     state = [...state, f];
     return f;

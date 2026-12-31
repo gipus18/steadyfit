@@ -1,3 +1,4 @@
+import '../application/arsip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -21,11 +22,18 @@ class _RingkasanMingguanState extends ConsumerState<RingkasanMingguan> {
     final home = ref.watch(homeProvider);
     final k = ref.watch(kebiasaanProvider);
     final p = ref.watch(profilProvider);
+    final arsip = ref.watch(arsipProvider);
+    // 6 hari sebelumnya dari arsip; kosong = 0.
+    List<double> lalu(double Function(Map<String, dynamic>) ambil) => [
+          for (var i = 6; i >= 1; i--)
+            ambil(arsip[DateTime.now().subtract(Duration(days: i)).toIso8601String().substring(0, 10)] ?? const {})
+        ];
+    double harian(Map<String, dynamic> a, int i) => ((a['harian'] as List?)?[i] as num?)?.toDouble() ?? 0;
     final data = <(String, String, double, List<double>)>[
-      ('Kalori', 'kkal', home.target.toDouble(), [1380, 1520, 1290, 1610, 1340, 1420, home.dimakan.toDouble()]),
-      ('Air', 'gelas', p.targetAir.toDouble(), [6, 8, 5, 7, 8, 4, k.air.toDouble()]),
-      ('Sayur', 'porsi', p.targetSayur.toDouble(), [2, 3, 1, 2, 3, 2, k.sayur.toDouble()]),
-      ('Tidur', 'jam', p.targetTidur.toDouble(), [6, 7, 5.5, 6.5, 7.5, 7, k.tidur]),
+      ('Kalori', 'kkal', home.target.toDouble(), [...lalu((a) => ((a['makan'] as List?) ?? const []).fold<double>(0, (t, e) => t + (e[1] as num))), home.dimakan.toDouble()]),
+      ('Air', 'gelas', p.targetAir.toDouble(), [...lalu((a) => harian(a, 0)), k.air.toDouble()]),
+      ('Sayur', 'porsi', p.targetSayur.toDouble(), [...lalu((a) => harian(a, 1)), k.sayur.toDouble()]),
+      ('Tidur', 'jam', p.targetTidur.toDouble(), [...lalu((a) => harian(a, 2)), k.tidur]),
     ];
     final (nama, satuan, target, nilai) = data[_pilih];
     // Hari ini belum selesai, jadi tidak ikut dirata-rata.
@@ -81,7 +89,7 @@ class _RingkasanMingguanState extends ConsumerState<RingkasanMingguan> {
         ),
       ),
       const SizedBox(height: AppSpacing.sm),
-      const Text('Hari sebelum hari ini masih data contoh.'),
+      const Text('Hari tanpa catatan dihitung 0.'),
     ]);
   }
 }

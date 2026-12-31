@@ -1,3 +1,4 @@
+import '../widgets/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/fasting/presentation/fasting_screen.dart';
@@ -34,24 +35,13 @@ class HomeShell extends ConsumerWidget {
         selectedIndex: tab,
         onDestinationSelected: ref.read(tabProvider.notifier).pilih,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant), label: 'Menu'),
-          NavigationDestination(icon: _TombolCatat(), label: 'Catat'),
-          NavigationDestination(icon: Icon(Icons.timer_outlined), selectedIcon: Icon(Icons.timer), label: 'Puasa'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Progress'),
+          NavigationDestination(icon: KIcon(svg_navHome), label: 'Home'),
+          NavigationDestination(icon: KIcon(svg_navMenu), label: 'Menu'),
+          NavigationDestination(icon: KIcon(svg_navCatat), label: 'Catat'),
+          NavigationDestination(icon: KIcon(svg_navPuasa), label: 'Puasa'),
+          NavigationDestination(icon: KIcon(svg_navProgress), label: 'Progress'),
         ],
       ),
     );
-  }
-}
-
-/// Tombol tengah menonjol untuk foto dan catat.
-class _TombolCatat extends StatelessWidget {
-  const _TombolCatat();
-
-  @override
-  Widget build(BuildContext context) {
-    final w = Theme.of(context).colorScheme;
-    return CircleAvatar(radius: 22, backgroundColor: w.primary, child: Icon(Icons.center_focus_strong, color: w.onPrimary));
   }
 }

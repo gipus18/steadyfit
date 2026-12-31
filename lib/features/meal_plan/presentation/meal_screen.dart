@@ -1,3 +1,4 @@
+import '../../../core/widgets/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/food_item.dart';
@@ -48,12 +49,23 @@ class MealScreen extends ConsumerWidget {
                     showDragHandle: true,
                     builder: (_) => _PilihMenu(slot: slot),
                   ),
+          leading: CircleAvatar(
+            backgroundColor: const [Color(0xFFFFF0CF), Color(0xFFFFE3D3), Color(0xFFE6E6FB), Color(0xFFFDE3EC)][slot],
+            child: KIcon(const [svg_sarapan, svg_siang, svg_malam, svg_camilan][slot]),
+          ),
           title: Text(catatan?.nama ?? m.nama),
           subtitle: Text(catatan != null
               ? '${slotNama[slot]} · ${catatan.energiKkal.round()} kkal · sudah dimakan'
               : '${slotNama[slot]} · ${_porsiLabel[f]} porsi · ${kkal.round()} kkal${sendiri ? ' · pilihanmu' : ''}'),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(tooltip: 'Ganti menu', icon: const Icon(Icons.swap_horiz), onPressed: sudah ? null : () => c.ganti(slot)),
+            IconButton(
+              tooltip: 'Ganti menu',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: sudah
+                  ? null
+                  : () => showModalBottomSheet<void>(
+                      context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => _PilihMenu(slot: slot)),
+            ),
             if (r.hari == 0)
               IconButton.filledTonal(
                 tooltip: sudah ? 'Batalkan centang' : 'Sudah dimakan',
@@ -87,14 +99,7 @@ class MealScreen extends ConsumerWidget {
           for (var h = 0; h < 7; h++) Expanded(child: _Tanggal(h: h, dipilih: r.hari == h, onTap: () => c.hari(h))),
         ]),
         const SizedBox(height: AppSpacing.sm),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Mode sibuk'),
-          subtitle: const Text('Hanya menu praktis'),
-          value: sibuk,
-          onChanged: ref.read(homeProvider.notifier).setModeSibuk,
-        ),
-        const Text('Ketuk menu untuk memilih sendiri.'),
+        const Text('Ketuk pensil untuk memilih atau menulis menu sendiri.'),
         gap,
         ...kartu,
         Text('Total ${ribuan(total.round())} dari target ${ribuan(target)} kkal', textAlign: TextAlign.center),

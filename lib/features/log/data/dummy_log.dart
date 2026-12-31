@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import '../../../core/database/food_item.dart';
 
 /// Contoh dengan nilai perkiraan per 100 g. Nanti diganti FoodRepository (SQLite).
@@ -16,12 +17,15 @@ final dummyFoods = <FoodItem>[
   _f(8, 'Pisang ambon', 'segar', 108, 1, 0.8, 24.3, 'buah', 100),
 ];
 
-/// (nama, MET, sudah terhitung di langkah)
+/// (nama, ikon, MET, sudah terhitung di langkah)
 const olahragaList = [
-  ('Jalan kaki', 3.5, true),
-  ('Lari', 8.0, true),
-  ('Bersepeda', 6.8, false),
-  ('Renang', 6.0, false),
-  ('Senam', 5.0, false),
-  ('Angkat beban', 3.5, false),
+  ('Jalan', Icons.directions_walk, 3.5, true),
+  ('Lari', Icons.directions_run, 8.0, true),
+  ('Sepeda', Icons.directions_bike, 6.8, false),
+  ('Renang', Icons.pool, 6.0, false),
+  ('Strength', Icons.fitness_center, 5.0, false),
+  ('Senam', Icons.accessibility_new, 5.0, false),
+  ('Yoga', Icons.self_improvement, 2.5, false),
+  ('Treadmill Datar', Icons.speed, 4.3, true),
+  ('Treadmill Incline', Icons.trending_up, 6.0, true),
 ];

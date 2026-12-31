@@ -1,3 +1,4 @@
+import '../../../core/widgets/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app.dart';
@@ -26,6 +27,35 @@ String _salam(int jam) => jam >= 4 && jam < 11
         : jam >= 15 && jam < 18
             ? 'Selamat sore'
             : 'Selamat malam';
+
+Future<void> _isiLangkah(BuildContext context, HomeController home) async {
+  var teks = '';
+  final hasil = await showDialog<int>(
+    context: context,
+    builder: (context) {
+      void simpan() {
+        final v = int.tryParse(teks.replaceAll('.', '').trim());
+        Navigator.pop(context, v == null || v < 0 || v > 100000 ? null : v);
+      }
+
+      return AlertDialog(
+        title: const Text('Langkah hari ini'),
+        content: TextField(
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(helperText: 'Lihat angkanya di Apple Health atau jam pintar'),
+          onChanged: (t) => teks = t,
+          onSubmitted: (_) => simpan(),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(onPressed: simpan, child: const Text('Simpan')),
+        ],
+      );
+    },
+  );
+  if (hasil != null) home.setLangkah(hasil);
+}
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -74,13 +104,14 @@ class HomeScreen extends ConsumerWidget {
         if (!s.modeSibuk) ...[
           gap,
           Row(children: [
-            _Kotak(Icons.egg_alt, const Color(0xFF558B2F), 'Protein', '${s.protein.round()} g'),
+            _Kotak(const KIcon(svg_telur), 'Protein', '${s.protein.round()} g'),
             const SizedBox(width: AppSpacing.sm),
-            _Kotak(Icons.grain, const Color(0xFFE09A00), 'Karbo', '${s.karbo.round()} g'),
+            _Kotak(const KIcon(svg_nasi), 'Karbo', '${s.karbo.round()} g'),
             const SizedBox(width: AppSpacing.sm),
-            _Kotak(Icons.opacity, const Color(0xFFD9634C), 'Lemak', '${s.lemak.round()} g'),
+            _Kotak(const KIcon(svg_alpukat), 'Lemak', '${s.lemak.round()} g'),
             const SizedBox(width: AppSpacing.sm),
-            _Kotak(Icons.directions_walk, const Color(0xFF2A8FBD), 'Langkah', ribuan(s.langkah)),
+            _Kotak(const KIcon(svg_sepatu), 'Langkah ✎', ribuan(s.langkah),
+                onTap: () => _isiLangkah(context, home)),
           ]),
         ],
         gap,
@@ -94,6 +125,13 @@ class HomeScreen extends ConsumerWidget {
               onTap: () => ref.read(tabProvider.notifier).pilih(3),
             ),
           ),
+        gap,
+        Card(
+          child: ListTile(
+            leading: const KIcon(svg_daun, size: 44),
+            title: Text(ref.watch(kebiasaanProvider).air == 0 ? 'Yuk mulai dengan segelas air.' : 'Bagus, pelan-pelan saja ya 🌿'),
+          ),
+        ),
         gap,
         const KebiasaanCard(),
         gap,
@@ -200,23 +238,28 @@ class _Ringkasan extends StatelessWidget {
 }
 
 class _Kotak extends StatelessWidget {
-  const _Kotak(this.ikon, this.warna, this.label, this.nilai);
+  const _Kotak(this.ikon, this.label, this.nilai, {this.onTap});
 
-  final IconData ikon;
-  final Color warna;
+  final VoidCallback? onTap;
+
+  final Widget ikon;
   final String label, nilai;
 
   @override
   Widget build(BuildContext context) => Expanded(
         child: Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-            child: Column(children: [
-              Icon(ikon, color: warna),
-              const SizedBox(height: AppSpacing.xs),
-              FittedBox(child: Text(label, style: const TextStyle(fontSize: 12))),
-              FittedBox(child: Text(nilai, style: const TextStyle(fontWeight: FontWeight.w700))),
-            ]),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+              child: Column(children: [
+                ikon,
+                const SizedBox(height: AppSpacing.xs),
+                FittedBox(child: Text(label, style: const TextStyle(fontSize: 12))),
+                FittedBox(child: Text(nilai, style: const TextStyle(fontWeight: FontWeight.w700))),
+              ]),
+            ),
           ),
         ),
       );

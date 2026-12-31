@@ -1,3 +1,4 @@
+import 'icons.dart';
 import 'package:flutter/material.dart';
 import '../database/food_item.dart';
 import '../database/nutrition.dart';
@@ -19,6 +20,7 @@ class FoodTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: onTap,
+        leading: KIcon(ikonMakanan(food.nama), size: 36),
         title: Text(food.nama),
         subtitle: Text(
           '${porsiPraktis(food, g.gram)} · ${g.kkal.round()} kkal',
