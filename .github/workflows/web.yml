@@ -19,7 +19,7 @@ jobs:
           channel: stable
       - run: flutter create . --platforms=web
       - run: sed -i "s/diet_sibuk/SteadyFit/g" web/index.html web/manifest.json
-      - run: |
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
           if [ -f logo.png ]; then
             for s in 192 512; do
               convert logo.png -resize ${s}x${s}! web/icons/Icon-$s.png
